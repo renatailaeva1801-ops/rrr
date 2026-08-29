@@ -20,3 +20,13 @@ flutter:
 
   assets:
     - images/
+
+  fonts:
+    - family: haFont
+      fonts:
+        - asset: fonts/ha Font.ttf
+
+
+  
+        
+        

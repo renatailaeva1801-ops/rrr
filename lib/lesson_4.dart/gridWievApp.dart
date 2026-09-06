@@ -10,7 +10,7 @@ class GridWievApp extends StatelessWidget {
         centerTitle: true,
       ),
       body: GridView.builder(
-        padding: EdgeInsets.all(20),
+        padding: EdgeInsets.all(16),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, mainAxisSpacing: 12,
           crossAxisSpacing: 12,

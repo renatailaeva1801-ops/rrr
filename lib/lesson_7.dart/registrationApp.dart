@@ -2,23 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_lesson_2/lesson_7.dart/resultPage.dart';
 
 class RegistrationApp extends StatelessWidget {
+  const RegistrationApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: RegistrationPage(),
-  );
+    return  MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: RegistrationPage(),
+    );
   }
-
 }
 
-class RegistrationPage extends StatefulWidget{
+class RegistrationPage extends StatefulWidget {
   const RegistrationPage({super.key});
 
   @override
   State<RegistrationPage> createState() => RegistrationPageState();
-   
-  
 }
 
 class RegistrationPageState extends State<RegistrationPage> {
@@ -30,8 +29,9 @@ class RegistrationPageState extends State<RegistrationPage> {
   final emailController = TextEditingController();
   final loginController = TextEditingController();
   final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
 
- @override
+  @override
   void dispose() {
     nameController.dispose();
     surnameController.dispose();
@@ -39,19 +39,67 @@ class RegistrationPageState extends State<RegistrationPage> {
     emailController.dispose();
     loginController.dispose();
     passwordController.dispose();
+    confirmPasswordController.dispose();
     super.dispose();
   }
 
-  void submitForm(){
-    if(formKey.currentState!.validate()){
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("успешно зарегестрирован!")),
+  void submitForm() {
+   
+    if (formKey.currentState!.validate()) {
+     
+      showDialog(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title:  Text("Подтверждение данных"),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Имя: ${nameController.text}"),
+                  Text("Фамилия: ${surnameController.text}"),
+                  Text("Телефон: ${phoneController.text}"),
+                  Text("Email: ${emailController.text}"),
+                  Text("Логин: ${loginController.text}"),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext); 
+                },
+                child:  Text("Отмена"),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext); 
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                     SnackBar(content: Text("Успешно зарегистрирован!")),
+                  );
+
+                 
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ResultPage(
+                        name: nameController.text,
+                        surname: surnameController.text,
+                        phone: phoneController.text,
+                        email: emailController.text,
+                        login: loginController.text,
+                      ),
+                    ),
+                  );
+                },
+                child:  Text("Ок"),
+              ),
+            ],
+          );
+        },
       );
-      Navigator.push(context, 
-      MaterialPageRoute(builder: (_)=> ResultPage(
-        name: nameController.text)
-        ),
-        );
     }
   }
 
@@ -59,7 +107,7 @@ class RegistrationPageState extends State<RegistrationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("регистрация"),
+        title:  Text("Регистрация"),
       ),
       body: SingleChildScrollView(
         padding:  EdgeInsets.all(16),
@@ -67,100 +115,153 @@ class RegistrationPageState extends State<RegistrationPage> {
           key: formKey,
           child: Column(
             children: [
-              buildTextFiled(
+             
+              buildTextField(
                 controller: nameController,
-                label: 'имя', 
-                validator: (value ){
-                  if(value == null || value.isEmpty){
-                    return "введите имя";
+                label: 'Имя',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите имя";
                   }
-                  if (!RegExp(r'^[a-zA-Zа-яА-Я]+$').hasMatch(value)){
-                    return "только буквы";
+                  if (!RegExp(r'^[a-zA-Zа-яА-Я]+$').hasMatch(value)) {
+                    return "Только буквы";
                   }
                   return null;
                 },
-                ),
+              ),
 
-              buildTextFiled(
+              
+              buildTextField(
                 controller: surnameController,
-                label: 'фамилия', 
-                validator: (value ){
-                  if(value == null || value.isEmpty){
-                    return "введите имя";
+                label: 'Фамилия',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите фамилию";
                   }
-                  if (!RegExp(r'^[a-zA-Zа-яА-Я]+$').hasMatch(value)){
-                    return "только буквы";
+                  if (!RegExp(r'^[a-zA-Zа-яА-Я]+$').hasMatch(value)) {
+                    return "Только буквы";
                   }
                   return null;
                 },
-                ),
+              ),
 
-              buildTextFiled(
+              
+              buildTextField(
                 controller: phoneController,
-                label: 'телефон', 
+                label: 'Телефон',
                 keyboardType: TextInputType.phone,
                 hint: "+996",
-                validator: (value ){
-                  if(value == null || value.isEmpty){
-                    return "введите номер телефона";
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите номер телефона";
                   }
-                  if (!RegExp(r'^\+?[0-9]+$').hasMatch(value)){
-                    return "только цифры и + ";
+                  if (!RegExp(r'^\+?[0-9]+$').hasMatch(value)) {
+                    return "Только цифры и +";
                   }
                   return null;
                 },
-                ),
+              ),
 
-              buildTextFiled(
+              
+              buildTextField(
                 controller: emailController,
-                label: 'email', 
+                label: 'Email',
                 keyboardType: TextInputType.emailAddress,
-               
-                validator: (value){
-                  if(value == null || value.isEmpty){
-                    return "введите email";
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите email";
                   }
-                  if (!value.contains("@")){
-                    return "email должен содержать @";
+                  if (!value.contains("@")) {
+                    return "Email должен содержать @";
                   }
                   return null;
                 },
-                ),
-                SizedBox(height: 24),
+              ),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: submitForm,
-                     child: Text("зарегестрироваться ")),
-                  
-                  ),
+              
+              buildTextField(
+                controller: loginController,
+                label: 'Логин',
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите логин";
+                  }
+                  if (value.length < 4) {
+                    return "Логин должен быть не короче 4 символов";
+                  }
+                  return null;
+                },
+              ),
+
+             
+              buildTextField(
+                controller: passwordController,
+                label: 'Пароль',
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Введите пароль";
+                  }
+                  if (value.length < 6) {
+                    return "Пароль должен быть не менее 6 символов";
+                  }
+                  return null;
+                },
+              ),
+
+             
+              buildTextField(
+                controller: confirmPasswordController,
+                label: 'Повторите пароль',
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return "Повторите пароль";
+                  }
+                  if (value != passwordController.text) {
+                    return "Пароли не совпадают";
+                  }
+                  return null;
+                },
+              ),
+
+               SizedBox(height: 24),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: submitForm,
+                  child:  Text("Зарегистрироваться"),
+                ),
+              ),
             ],
-          )),
+          ),
+        ),
       ),
     );
   }
-  Widget buildTextFiled({
+
+  Widget buildTextField({
     required TextEditingController controller,
     required String label,
     String? hint,
     bool obscureText = false,
     TextInputType keyboardType = TextInputType.text,
     required String? Function(String?) validator,
-}){
-  return Padding(padding: EdgeInsets.only(bottom: 16),
-  child: TextFormField(
-    controller: controller,
-    obscureText: obscureText,
-    keyboardType: keyboardType,
-    decoration: InputDecoration(
-      labelText: label,
-      hintText: hint,
-      border: OutlineInputBorder(),
-
-    ),
-    validator: validator,
-  ),
-  );
-}
+  }) {
+    return Padding(
+      padding:  EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscureText,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: hint,
+          border:  OutlineInputBorder(),
+        ),
+        validator: validator,
+      ),
+    );
+  }
 }
